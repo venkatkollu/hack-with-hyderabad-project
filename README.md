@@ -54,8 +54,22 @@ dealpulse/
 │   ├── index.js
 │   ├── .env.example
 │   └── .gitignore
-└── README.md
+├── README.md
 ```
+
+## UI
+
+The frontend runs on Vite (`npm run dev`, `:5173`) and is proxied to the Express API on `:5000`.
+
+<img src="docs/dealpulse-ui.png" alt="DealPulse UI — Claude-palette styled dashboard with deal sidebar, call timeline, memory OFF vs ON comparison, and Hindsight memory trace" width="100%" />
+
+Key UI pieces:
+
+- **Sidebar:** active deals and closed-won playbook, with deal value, call counts and status chips
+- **Call history:** per-deal transcript feed with dates and attendees
+- **Run analysis:** "Memory as of" selector plus the rescue/brief/objection buttons
+- **Compare view:** side-by-side "Without Memory (Generic LLM)" vs "With Hindsight Memory (DealPulse)" — risk summary, missed threads, rescue tactic and deliverable
+- **Memory trace:** expandable deal-memory and playbook-memory lists with the `reflect()` synthesis below each
 
 ## How Hindsight memory is used
 
