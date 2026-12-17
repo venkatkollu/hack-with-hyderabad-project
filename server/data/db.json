@@ -1,0 +1,95 @@
+{
+  "deals": [
+    {
+      "id": "cloudnova",
+      "company": "CloudNova Systems",
+      "arr": 84000,
+      "stage": "Closed-Won",
+      "status": "Won",
+      "closedAt": "2026-05-21T13:11:05.095Z",
+      "stakeholders": [],
+      "calls": [],
+      "win": {
+        "objection": "CFO pushed back on per-seat pricing",
+        "competitor": "AcmeScale",
+        "tactic": "Proposed a 60-day paid pilot capped at 15 seats with usage-based rollover",
+        "outcome": "Pilot gave the CFO ROI evidence and converted to an $84,000 ARR contract"
+      }
+    },
+    {
+      "id": "meridian",
+      "company": "Meridian Logistics",
+      "arr": 120000,
+      "stage": "Closed-Won",
+      "status": "Won",
+      "closedAt": "2026-07-20T13:11:05.096Z",
+      "stakeholders": [],
+      "calls": [],
+      "win": {
+        "objection": "Security/IT lead blocked procurement over SOC 2 Type II and EU data residency",
+        "competitor": "None recorded",
+        "tactic": "Shared the trust portal early and offered a dedicated Frankfurt region deployment",
+        "outcome": "Security approved and the deal closed at $120,000 ARR"
+      }
+    },
+    {
+      "id": "vantahealth",
+      "company": "VantaHealth Labs",
+      "arr": 65000,
+      "stage": "Closed-Won",
+      "status": "Won",
+      "closedAt": "2026-09-18T13:11:05.096Z",
+      "stakeholders": [],
+      "calls": [],
+      "win": {
+        "objection": "VP of Ops feared onboarding disruption during Q4",
+        "competitor": "None recorded",
+        "tactic": "Assigned a dedicated solutions engineer and a phased 2-week rollout plan",
+        "outcome": "Ops signed off and the deal closed at $65,000 ARR"
+      }
+    },
+    {
+      "id": "northstar",
+      "company": "Northstar FinTech",
+      "arr": 95000,
+      "stage": "Negotiation",
+      "status": "At Risk",
+      "stakeholders": [
+        "Maya Patel (VP Engineering)",
+        "David Chen (CFO)"
+      ],
+      "calls": [
+        {
+          "id": "c1",
+          "title": "Discovery",
+          "date": "2026-12-03T13:11:05.096Z",
+          "attendees": [
+            "Maya Patel",
+            "Sam Rivera (AE)"
+          ],
+          "transcript": "Sam: What would make this quarter a success for your team?\nMaya: Cutting CI/CD incident time. A broken pipeline costs us about half a day.\nSam: Are you looking at other options?\nMaya: We evaluated AcmeScale too. One thing to flag: our Dublin office has a strict EU data requirement.\nSam: Noted. I'll come back to you on data residency."
+        },
+        {
+          "id": "c2",
+          "title": "Pricing & Security",
+          "date": "2026-12-10T13:11:05.096Z",
+          "attendees": [
+            "David Chen",
+            "Maya Patel",
+            "Sam Rivera (AE)"
+          ],
+          "transcript": "Sam: The quote is $95,000 a year, priced per seat.\nDavid: Annual per-seat pricing is a problem. We pay for seats that sit idle.\nDavid: Budget is frozen unless I see proof of ROI first.\nMaya: I also need to go back to InfoSec before we move.\nSam: Understood. I'll send the quote over."
+        },
+        {
+          "id": "c3",
+          "title": "Stalled Check-in",
+          "date": "2026-12-17T13:11:05.096Z",
+          "attendees": [
+            "Maya Patel"
+          ],
+          "transcript": "Note: David hasn't replied to the quote. Maya mentioned leadership is leaning toward renewing AcmeScale because procurement is already cleared."
+        }
+      ]
+    }
+  ]
+}
