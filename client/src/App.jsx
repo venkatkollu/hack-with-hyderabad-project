@@ -85,8 +85,8 @@ export default function App() {
         <span className={`badge ${health?.hindsightReachable ? "on" : "off"}`}>
           Hindsight {health?.hindsightReachable ? "connected" : "not connected"}
         </span>
-        <span className={`badge ${health?.groqConfigured ? "on" : "off"}`}>
-          {health?.groqConfigured ? health.model : "LLM not configured"}
+        <span className={`badge ${health?.llmConfigured ? "on" : "off"}`}>
+          {health?.llmConfigured ? `${health.provider} · ${health.model}` : "LLM not configured"}
         </span>
         <span className="spacer" />
         {deal && <span className="value">${deal.arr.toLocaleString()} ARR</span>}

@@ -2,8 +2,9 @@ dist/
 .env
 .env.local
 *.log
-node_modules/
-node_modules/   # coverage: any location
+node_modules/  
 package-lock.json
 .run-logs/
 server/data/db.json
+
+clients/node_modules

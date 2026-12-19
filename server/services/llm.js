@@ -1,18 +1,38 @@
 const Groq = require("groq-sdk");
 
 let client;
-const model = () =>
-  process.env.OPENROUTER_MODEL ||
-  process.env.GROQ_MODEL ||
-  "openai/gpt-oss-120b";
+const provider = () => process.env.GEMINI_API_KEY ? "gemini" :
+  process.env.OPENROUTER_API_KEY ? "openrouter" : "groq";
+const model = () => provider() === "gemini" ? (process.env.GEMINI_MODEL || "gemini-3.5-flash-lite") :
+  provider() === "openrouter" ? (process.env.OPENROUTER_MODEL || "openai/gpt-oss-120b") :
+  (process.env.GROQ_MODEL || "openai/gpt-oss-120b");
 
 // OpenRouter is OpenAI-compatible, so it is called directly over fetch:
 // groq-sdk appends Groq's own /openai/v1 path suffix, which OpenRouter does not serve.
-const configured = () => Boolean(process.env.GROQ_API_KEY || process.env.OPENROUTER_API_KEY);
-const usingOpenRouter = () => Boolean(process.env.OPENROUTER_API_KEY);
+const configured = () => Boolean(process.env.GEMINI_API_KEY || process.env.OPENROUTER_API_KEY || process.env.GROQ_API_KEY);
 
 async function complete(messages) {
-  if (usingOpenRouter()) {
+  if (provider() === "gemini") {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model())}:generateContent`, {
+      method: "POST",
+      headers: { "x-goog-api-key": process.env.GEMINI_API_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: messages.find((m) => m.role === "system")?.content || "" }] },
+        contents: messages.filter((m) => m.role !== "system").map((m) => ({
+          role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }],
+        })),
+        generationConfig: { temperature: 0.3, maxOutputTokens: 3000, responseMimeType: "application/json" },
+      }),
+      signal: AbortSignal.timeout(60000),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data?.error?.message || `Gemini responded ${res.status}`);
+    const output = data.candidates?.[0]?.content?.parts?.map((part) => part.text || "").join("");
+    if (!output) throw new Error(`Gemini returned no text (${data.candidates?.[0]?.finishReason || "unknown reason"})`);
+    return output;
+  }
+
+  if (provider() === "openrouter") {
     const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -69,4 +89,4 @@ async function askJSON(system, user) {
   }
 }
 
-module.exports = { askJSON, model, configured, usingOpenRouter };
+module.exports = { askJSON, model, configured, provider };

@@ -1,6 +1,6 @@
 # DealPulse: Multi-Call Deal Rescue Agent
 
-An AI sales assistant that remembers every objection, competitor mention, stakeholder concern and pricing discussion across calls, then applies tactics learned from past closed-won deals. Memory is powered by **Hindsight**, and text generation by **Groq** or **OpenRouter** (either works; set the key you have).
+An AI sales assistant that remembers every objection, competitor mention, stakeholder concern and pricing discussion across calls, then applies tactics learned from past closed-won deals. Memory is powered by **Hindsight**, and text generation by **Gemini**, **OpenRouter**, or **Groq**.
 
 ## The problem
 
@@ -15,7 +15,7 @@ DealPulse shows both answers side by side: **Memory OFF** and **Memory ON**.
 | Frontend | React (JSX), Vite | Deal list, call timeline, comparison and memory trace |
 | Backend | Node.js, Express | REST API and orchestration |
 | Memory | Hindsight, `@vectorize-io/hindsight-client` | Storing and retrieving deal knowledge |
-| LLM | `groq-sdk` pointed at Groq or OpenRouter (`openai/gpt-oss-120b` by default) | Risk summaries, tactics and emails |
+| LLM | Gemini REST API, OpenRouter API, or `groq-sdk` | Risk summaries, tactics and emails |
 | Storage | Local JSON file | Deal metadata and transcripts |
 
 The frontend is a styled React app: sidebar deal list, call timeline, memory OFF vs ON comparison and the Hindsight memory trace.
@@ -28,7 +28,7 @@ flowchart LR
   API --> DB[(db.json)]
   API -->|retain, recall, reflect| D[(deal-id bank)]
   API -->|retain, recall, reflect| P[(sales-playbook bank)]
-  API -->|prompt with context| G[Groq]
+  API -->|prompt with context| G[Selected LLM]
 ```
 
 ## Project structure
@@ -92,11 +92,11 @@ All calls are made directly by the backend, with no LLM function-calling loop.
 
 ### What happens on “Rescue this deal”
 
-1. **Baseline:** Groq receives only the selected call note and the request.
+1. **Baseline:** The selected LLM receives only the selected call note and the request.
 2. **Recall deal memory:** objections, budget, competitors, security needs and commitments.
 3. **Query the playbook:** the recalled deal issues become the search query.
 4. **Reflect:** on both banks.
-5. **Generate:** Groq receives the note, the memories and both reflections, and returns a risk summary, missed threads, a rescue tactic and a draft.
+5. **Generate:** The same LLM receives the note, the memories and both reflections, and returns a risk summary, missed threads, a rescue tactic and a draft.
 
 The response includes the recalled memories and reflections, so the **Memory Trace** panel shows what Hindsight returned.
 
@@ -108,7 +108,7 @@ The response includes the recalled memories and reflections, so the **Memory Tra
 
 ## Setup
 
-You need Node.js 20.19+ or 22.12+, a Groq API key and a Hindsight instance.
+You need Node.js 20.19+ or 22.12+, an LLM API key and a Hindsight instance for memory features. The app chooses the first configured provider in this order: **Gemini > OpenRouter > Groq**. Hindsight has its own LLM configuration, separate from this selection.
 
 ### 1. Hindsight
 
@@ -140,14 +140,16 @@ node index.js             # http://localhost:5000
 | Variable | Description |
 |---|---|
 | `PORT` | API port, default `5000` |
+| `GEMINI_API_KEY` | Gemini API key; highest priority for app generation |
+| `GEMINI_MODEL` | Gemini model, default `gemini-3.5-flash-lite` |
 | `GROQ_API_KEY` | Groq API key |
 | `GROQ_MODEL` | Default `openai/gpt-oss-120b` |
-| `OPENROUTER_API_KEY` | OpenRouter API key — used instead of Groq when set |
+| `OPENROUTER_API_KEY` | OpenRouter API key — used when Gemini key is unset |
 | `OPENROUTER_MODEL` | Model override for OpenRouter |
 | `HINDSIGHT_API_URL` | Hindsight server URL |
 | `HINDSIGHT_API_KEY` | Hindsight Cloud key |
 
-Groq and OpenRouter are interchangeable: set whichever key you have. Hindsight can also run on the same OpenRouter key:
+Hindsight can also run on an OpenRouter key:
 
 ```bash
 docker run --rm -it -p 8888:8888 -p 9999:9999 \
@@ -193,7 +195,7 @@ All data is synthetic.
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| GET | `/api/health` | Server, Hindsight and Groq status |
+| GET | `/api/health` | Server, Hindsight and selected LLM status |
 | GET | `/api/deals` | All deals with call counts |
 | GET | `/api/deals/:id` | One deal with transcripts |
 | POST | `/api/seed` | Seed memory, streaming progress as NDJSON |
@@ -209,7 +211,27 @@ All data is synthetic.
 | A model is not found | Set `GROQ_MODEL` to a model your Groq account lists |
 | Rate limit errors | Wait and retry, since Hindsight and the app may share one Groq quota |
 | Playbook results are empty | Seed memory first |
+| `Bank 'deal-northstar' not found` | Click **Seed Demo Memory** and wait for completion before analysis. If seeding fails, check the error shown in the app and confirm `HINDSIGHT_API_URL` and `HINDSIGHT_API_KEY` point to the same Hindsight instance you use for analysis. |
 | Restore the local demo deals | Delete `server/data/db.json`. Hindsight banks keep what they stored |
+
+### Windows without Docker
+
+Use a Hindsight Cloud URL and key in `server/.env` if you want memory features. The UI and API can start without Hindsight, but seeding and memory analysis require it. In PowerShell, copy `server/.env.example` to `server/.env`, enter your API keys, then run the server and client in separate terminals:
+
+```powershell
+cd server
+npm init -y
+npm install express cors dotenv groq-sdk @vectorize-io/hindsight-client
+node index.js
+```
+
+```powershell
+cd client
+npm install
+npm run dev
+```
+
+Open http://localhost:5173.
 
 ## Limitations and next steps
 

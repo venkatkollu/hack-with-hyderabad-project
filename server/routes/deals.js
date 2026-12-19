@@ -1,6 +1,6 @@
 const router = require("express").Router();
 const memory = require("../services/hindsight");
-const { askJSON, model, configured } = require("../services/llm");
+const { askJSON, model, configured, provider } = require("../services/llm");
 const { load, save, seed } = require("../services/store");
 
 const PLAYBOOK = "sales-playbook";
@@ -44,7 +44,7 @@ router.get("/health", async (_req, res) => {
   const hindsightReachable = hindsightConfigured && (await memory.ping().then(() => true, () => false));
   res.json({
     ok: true, hindsightConfigured, hindsightReachable,
-    groqConfigured: configured(), model: model(),
+    llmConfigured: configured(), provider: provider(), model: model(),
   });
 });
 
@@ -168,7 +168,15 @@ router.post("/deals/:id/analyze", async (req, res) => {
     };
   })();
 
-  const [withoutMemory, rest] = await Promise.all([baseline, withHindsight]);
+  const [withoutMemory, rest] = await Promise.all([
+    baseline,
+    withHindsight.catch((e) => {
+      if (/Bank .* not found/i.test(e.message)) {
+        throw fail(409, "Deal memory has not been seeded in this Hindsight instance. Click Seed Demo Memory, wait for it to finish, then run analysis again.");
+      }
+      throw e;
+    }),
+  ]);
   res.json({ withoutMemory, ...rest });
 });
 
